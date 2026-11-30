@@ -28,5 +28,25 @@
             <input type="password" id="new_password" name="new_password" required><br><br>
             <input type="submit" value="Registreren">
         </form>
+        <p id="feedback"></p>
+        <script>
+            let message = '';
+            let param = new URLSearchParams(window.location.search).get('error');
+            switch (param) {
+                case 'bestaat':
+                    message = "Gebruikersnaam bestaat al. Kies een andere.";
+                    break;
+                case 'kort':
+                    message = "Gebruikersnaam en/of wachtwoord is te kort. Kies een andere. Het moet meer dan 3 karakters zijn.";
+                    break;
+                case 'verkeerde_login':
+                    message = "Inloggen mislukt. Controleer je gebruikersnaam en wachtwoord.";
+                    break;
+                default:
+                    message = "";
+            }
+            const feedbackDiv = document.getElementById('feedback');
+            feedbackDiv.textContent = message;
+        </script>
     </body>
 </html>

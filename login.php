@@ -1,6 +1,3 @@
-<html>
-    Fout:
-    </html>
 <?php
 $pdo = require_once __DIR__ . '/database_connect.php';
 session_start();
