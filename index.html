@@ -7,46 +7,59 @@
         <link rel="stylesheet" href="stylesheet.css">
     </head>
     <body>
-        <h1>Creddit</h1>
-        <p>Met creddit kun je met een geheime sleutel praten met vrienden, zonder dat deze sleutel op het internet terecht komt. Perfect voor als je niemand vertrouwt.</p>
-        <i>Hoe werkt het?</i>
-        <p>We gebruiken een XOR-versleuteling om berichten te versleutelen. In het chat menu zie je alle verstuurde berichten binnenkomen, maar ze zijn versleuteld. Alleen met de juiste sleutel kun je sommige berichten lezen. De andere berichten blijven onleesbaar. De versleuteling en ontcijfering gebeurt in de browser, dus die komt nooit op het internet terecht.</p>
-        <p>Voorbeeld:<br>Persoon 1 stuurt "hallo welkom" met sleutel "test". Via het internet en op de server staat dan "6815091f1b541216181f0a1e". Als persoon 2 de chat leest met sleutel "appel", krijgt hij "htyo~8sfhzf" te zien. Persoon 3, die wel sleutel "test" ingevuld heeft, krijgt weer "hallo welkom" te zien.</p>
-        <h2>Inloggen</h2>
-        <form action="login.php" method="post">
-            <label for="username">Gebruikersnaam:</label>
-            <input type="text" id="username" name="username" required><br><br>
-            <label for="password">Wachtwoord:</label>
-            <input type="password" id="password" name="password" required><br><br>
-            <input type="submit" value="Inloggen">
-        </form>
-        <h2>Registreren</h2>
-        <form action="register.php" method="post">
-            <label for="new_username">Gebruikersnaam:</label>
-            <input type="text" id="new_username" name="new_username" required><br><br>
-            <label for="new_password">Wachtwoord:</label>
-            <input type="password" id="new_password" name="new_password" required><br><br>
-            <input type="submit" value="Registreren">
-        </form>
-        <p id="feedback"></p>
-        <script>
-            let message = '';
-            let param = new URLSearchParams(window.location.search).get('error');
-            switch (param) {
-                case 'bestaat':
-                    message = "Gebruikersnaam bestaat al. Kies een andere.";
-                    break;
-                case 'kort':
-                    message = "Gebruikersnaam en/of wachtwoord is te kort. Kies een andere. Het moet meer dan 3 karakters zijn.";
-                    break;
-                case 'verkeerde_login':
-                    message = "Inloggen mislukt. Controleer je gebruikersnaam en wachtwoord.";
-                    break;
-                default:
-                    message = "";
-            }
-            const feedbackDiv = document.getElementById('feedback');
-            feedbackDiv.textContent = message;
-        </script>
+        <div id="header">
+            <h1 id="title">Creddit</h1>
+        </div>
+        <div class="row">
+            <div class="col-2 col-s-1"></div>
+            <div class="col-8 col-s-10 content">
+                <h1>Creddit</h1>
+                <p>Met creddit kun je met een geheime sleutel praten met vrienden, zonder dat deze sleutel op het internet terecht komt. Perfect voor als je niemand vertrouwt.</p>
+                <br>
+                <i>Hoe werkt het?</i>
+                <p>We gebruiken een XOR-versleuteling om berichten te versleutelen. In het chat menu zie je alle verstuurde berichten binnenkomen, maar ze zijn versleuteld. Alleen met de juiste sleutel kun je sommige berichten lezen. De andere berichten blijven onleesbaar. De versleuteling en ontcijfering gebeurt in de browser, dus die komt nooit op het internet terecht.</p>
+                <p>Voorbeeld:<br>Persoon 1 stuurt "hallo welkom" met sleutel "test". Via het internet en op de server staat dan "6815091f1b541216181f0a1e". Als persoon 2 de chat leest met sleutel "appel", krijgt hij "htyo~8sfhzf" te zien. Persoon 3, die wel sleutel "test" ingevuld heeft, krijgt weer "hallo welkom" te zien.</p>
+                <br><div class="col-6">
+                    <h2>Inloggen</h2>
+                    <form action="login.php" method="post">
+                        <label for="username">Gebruikersnaam:</label>
+                        <input type="text" id="username" name="username" required><br><br>
+                        <label for="password">Wachtwoord:</label>
+                        <input type="password" id="password" name="password" required><br><br>
+                        <input type="submit" value="Inloggen">
+                    </form>
+                </div>
+                <div class="col-6">
+                    <h2>Registreren</h2>
+                    <form action="register.php" method="post">
+                        <label for="new_username">Gebruikersnaam:</label>
+                        <input type="text" id="new_username" name="new_username" required><br><br>
+                        <label for="new_password">Wachtwoord:</label>
+                        <input type="password" id="new_password" name="new_password" required><br><br>
+                        <input type="submit" value="Registreren">
+                    </form>
+                </div>
+                <p id="feedback"></p>
+                <script>
+                    let message = '';
+                    let param = new URLSearchParams(window.location.search).get('error');
+                    switch (param) {
+                        case 'bestaat':
+                            message = "Gebruikersnaam bestaat al. Kies een andere.";
+                            break;
+                        case 'kort':
+                            message = "Gebruikersnaam en/of wachtwoord is te kort. Kies een andere. Het moet meer dan 3 karakters zijn.";
+                            break;
+                        case 'verkeerde_login':
+                            message = "Inloggen mislukt. Controleer je gebruikersnaam en wachtwoord.";
+                            break;
+                        default:
+                            message = "";
+                    }
+                    const feedbackDiv = document.getElementById('feedback');
+                    feedbackDiv.textContent = message;
+                </script>
+            </div>
+        </div>
     </body>
 </html>
