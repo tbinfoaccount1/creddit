@@ -50,8 +50,8 @@ function decrypt(encrypted_hex, key) {
     return String.fromCharCode(...decrypted);
 }
 
-function send_chat(username, message_to_send) {
-    fetch("send_chat.php", {
+async function send_chat(username, message_to_send) {
+    const response = await fetch("send_chat.php", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -61,17 +61,15 @@ function send_chat(username, message_to_send) {
             message: message_to_send
         })
     })
-    .then(response => response.json())
-    .then(data => {
-        console.log(data);
-    })
-    .catch(error => {
-        console.error("Error:", error);
-    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+        throw new Error(data.error || "Bericht versturen is mislukt.");
+    }
+    return data;
 }
 
-function fetch_chat(){
-    fetch("fetch_chat.php", {
+async function fetch_chat(){
+    const response = await fetch("fetch_chat.php", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -80,23 +78,20 @@ function fetch_chat(){
             hier_moet_iets_staan_volgens_mij_dus_stuur_maar_null: null
         })
     })
-    .then(response => response.json())
-    .then(data => {
-        return data;
-    })
-    .catch(error => {
-        console.error("Error:", error);
-    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+        throw new Error(data.error || "Chatgeschiedenis ophalen is mislukt.");
+    }
+    return data;
 }
 
-function update_chat_history() {
+async function update_chat_history() {
     let messages = [];
 
-    fetch_chat().then(data => {
-        // Haal encrypted messages op uit php
-        messages = data.history;
-        }
-    );
+    const data = await fetch_chat();
+    // Haal encrypted messages op uit php
+    messages = data.history;
+
     // Parse messages hier
 
     // Decrypt de messages
@@ -136,9 +131,23 @@ async function get_username(){
 }
 
 async function send_message(){
-    let username = await get_username();
-    username = encrypt(username, key);
-    let message = document.getElementById("chat-input").value;
-    let encrypted_message = encrypt(message, key);
-    send_chat(username, encrypted_message);
+    const message = document.getElementById("chat-input").value;
+    if (message === "") {
+        return;
+    }
+
+    try {
+        let username = await get_username();
+        if (!username) {
+            throw new Error("Gebruikersnaam niet gevonden.");
+        }
+
+        username = encrypt(username, key);
+        const encrypted_message = encrypt(message, key);
+        await send_chat(username, encrypted_message);
+        document.getElementById("chat-input").value = "";
+        await update_chat_history();
+    } catch (error) {
+        console.error("Error:", error);
+    }
 }
