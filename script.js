@@ -70,13 +70,7 @@ async function send_chat(username, message_to_send) {
 
 async function fetch_chat(){
     const response = await fetch("fetch_chat.php", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            hier_moet_iets_staan_volgens_mij_dus_stuur_maar_null: null
-        })
+        method: "POST"
     })
     const data = await response.json();
     if (!response.ok || !data.success) {
@@ -86,30 +80,63 @@ async function fetch_chat(){
 }
 
 async function update_chat_history() {
-    let messages = [];
+    const historyElement = document.getElementById("chat-history");
+    const statusElement = document.getElementById("chat-status");
 
-    const data = await fetch_chat();
-    // Haal encrypted messages op uit php
-    messages = data.history;
+    try {
+        const data = await fetch_chat();
+        if (!Array.isArray(data.history)) {
+            throw new Error("Ongeldige chatgeschiedenis ontvangen.");
+        }
 
-    // Parse messages hier
+        const fragment = document.createDocumentFragment();
+        if (data.history.length === 0) {
+            const placeholder = document.createElement("p");
+            placeholder.className = "chat-placeholder";
+            placeholder.textContent = "Er zijn nog geen berichten.";
+            fragment.appendChild(placeholder);
+        }
 
-    // Decrypt de messages
-    // foreach (message in messages) {
-    //     message_split = message.split(":");
-    //     decrypted_message = decrypt(message_split[1], key);
-    //     decrypted_username = decrypt(message_split[0], key);
-    //     message = decrypted_username + ":" + decrypted_message;
-    // }
+        for (const message of data.history) {
+            if (
+                typeof message.username !== "string"
+                || typeof message.message !== "string"
+            ) {
+                throw new Error("Een chatbericht heeft een ongeldig formaat.");
+            }
 
-    // Zet alle messages en usernames in html
-    // foreach (message in messages) {
-    //     document.getElementById("een_of_andere_div").innerHTML = message + "<br>";
-    // }
+            const messageElement = document.createElement("article");
+            messageElement.className = "chat-message";
+
+            const textElement = document.createElement("p");
+            textElement.textContent =
+                `${decrypt(message.username, key)}: ${decrypt(message.message, key)}`;
+
+            messageElement.appendChild(textElement);
+            fragment.appendChild(messageElement);
+        }
+
+        historyElement.replaceChildren(fragment);
+        historyElement.scrollTop = historyElement.scrollHeight;
+        statusElement.textContent = "";
+    } catch (error) {
+        statusElement.textContent = `Chatgeschiedenis kon niet worden geladen: ${error.message}`;
+    }
 }
 
-function set_key(){
-    key = document.getElementById("key-input").value;
+async function set_key(){
+    const input = document.getElementById("key-input");
+    const statusElement = document.getElementById("key-status");
+
+    if (input.value === "") {
+        statusElement.textContent = "Vul eerst een sleutel in.";
+        input.focus();
+        return;
+    }
+
+    key = input.value;
+    statusElement.textContent = "Sleutel ingesteld.";
+    await update_chat_history();
 }
 
 async function get_username(){
@@ -125,17 +152,32 @@ async function get_username(){
         })
     });
     const data = await response.json();
+    if (!response.ok || !data.username) {
+        throw new Error("Gebruikersnaam kon niet worden opgehaald.");
+    }
     username = data.username;
 
     return username;
 }
 
 async function send_message(){
-    const message = document.getElementById("chat-input").value;
+    const input = document.getElementById("chat-input");
+    const sendButton = document.getElementById("send-button");
+    const statusElement = document.getElementById("send-status");
+    const message = input.value;
+
     if (message === "") {
         return;
     }
 
+    if (!key) {
+        statusElement.textContent = "Stel eerst een sleutel in!";
+        document.getElementById("key-input").focus();
+        return;
+    }
+
+    sendButton.disabled = true;
+    statusElement.textContent = "Bericht wordt verstuurd...";
     try {
         let username = await get_username();
         if (!username) {
@@ -145,9 +187,22 @@ async function send_message(){
         username = encrypt(username, key);
         const encrypted_message = encrypt(message, key);
         await send_chat(username, encrypted_message);
-        document.getElementById("chat-input").value = "";
+        input.value = "";
         await update_chat_history();
+        statusElement.textContent = "Bericht verzonden.";
     } catch (error) {
-        console.error("Error:", error);
+        statusElement.textContent = `Bericht kon niet worden verstuurd: ${error.message}`;
+    } finally {
+        sendButton.disabled = false;
+        input.focus();
     }
 }
+
+document.getElementById("chat-form").addEventListener("submit", event => {
+    event.preventDefault();
+    send_message();
+});
+document.getElementById("refresh-button").addEventListener("click", update_chat_history);
+document.getElementById("key-button").addEventListener("click", set_key);
+
+update_chat_history();
