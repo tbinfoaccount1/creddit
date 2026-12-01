@@ -117,16 +117,27 @@ function set_key(){
     key = document.getElementById("key-input").value;
 }
 
-function get_username(){
-    let username = '';
+async function get_username(){
+    let username = 'Gebruikersnaam niet gevonden';
 
-    // Haal username op uit cookie
+    const response = await fetch("get_user_data.php", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            hier_moet_iets_staan_volgens_mij_dus_stuur_maar_null: null
+        })
+    });
+    const data = await response.json();
+    username = data.username;
 
-    return encrypt(username);
+    return username;
 }
 
-function send_message(){
-    let username = get_username();
+async function send_message(){
+    let username = await get_username();
+    username = encrypt(username, key);
     let message = document.getElementById("chat-input").value;
     let encrypted_message = encrypt(message, key);
     send_chat(username, encrypted_message);
