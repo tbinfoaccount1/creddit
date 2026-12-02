@@ -1,4 +1,4 @@
-let key = ""; // De ingevoerde sleutel
+let key = "0"; // De ingevoerde sleutel
 
 function encrypt(message, key) {
     let message_binary = new TextEncoder().encode(message);
