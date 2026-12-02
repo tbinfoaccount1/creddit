@@ -270,6 +270,48 @@ input[type="submit"]:focus-visible {
     border: 1px solid rgba(203, 180, 231, 0.15);
     border-radius: 10px;
     background: rgba(13, 14, 23, 0.55);
+    scrollbar-color: #72558f rgba(13, 14, 23, 0.55);
+    scrollbar-width: thin;
+}
+
+#chat-history::-webkit-scrollbar {
+    width: 10px;
+}
+
+#chat-history::-webkit-scrollbar-track {
+    border-radius: 10px;
+    background: rgba(13, 14, 23, 0.55);
+}
+
+#chat-history::-webkit-scrollbar-thumb {
+    border: 2px solid rgba(13, 14, 23, 0.55);
+    border-radius: 10px;
+    background: #72558f;
+}
+
+#chat-history::-webkit-scrollbar-thumb:hover {
+    background: #a68bc8;
+}
+
+#user-data {
+    --user-data-offset: 10px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    display: none;
+    width: min(360px, calc(100vw - 32px));
+    max-height: min(70vh, 480px);
+    overflow-y: auto;
+    padding: 22px;
+    border: 1px solid rgba(204, 183, 229, 0.34);
+    border-radius: 14px;
+    color: #eeeaf5;
+    background: rgba(24, 23, 35, 0.98);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.5);
+}
+
+#user-data.is-open {
+    display: block;
 }
 
 .chat-message {
@@ -284,6 +326,10 @@ input[type="submit"]:focus-visible {
 .chat-message p {
     color: #eeeaf5;
     white-space: pre-wrap;
+}
+
+.chat-message a {
+    text-decoration: underline 1px;
 }
 
 .chat-placeholder {

@@ -1,4 +1,5 @@
 let key = "0"; // De ingevoerde sleutel
+let current_open_user_element = null;
 
 function encrypt(message, key) {
     let message_binary = new TextEncoder().encode(message);
@@ -105,17 +106,26 @@ async function update_chat_history() {
                 throw new Error("Een chatbericht heeft een ongeldig formaat.");
             }
 
+            const username = decrypt(message.username, key);
+            const messageText = decrypt(message.message, key);
             const messageElement = document.createElement("article");
             messageElement.className = "chat-message";
 
             const textElement = document.createElement("p");
-            textElement.textContent =
-                `${decrypt(message.username, key)}: ${decrypt(message.message, key)}`;
+            const usernameElement = document.createElement("a");
+            usernameElement.href = "#";
+            usernameElement.textContent = username;
+            usernameElement.addEventListener("click", event => {
+                event.preventDefault();
+                on_username_click(username, usernameElement);
+            });
+            textElement.append(usernameElement, document.createTextNode(`: ${messageText}`));
 
             messageElement.appendChild(textElement);
             fragment.appendChild(messageElement);
         }
 
+        close_user_data_window();
         historyElement.replaceChildren(fragment);
         historyElement.scrollTop = historyElement.scrollHeight;
         statusElement.textContent = "";
@@ -198,11 +208,67 @@ async function send_message(){
     }
 }
 
+function close_user_data_window() {
+    const user_data_window = document.getElementById("user-data");
+    user_data_window.classList.remove("is-open");
+    current_open_user_element = null;
+}
+
+function position_user_data_window() {
+    if (!current_open_user_element) {
+        return;
+    }
+
+    if (!current_open_user_element.isConnected) {
+        close_user_data_window();
+        return;
+    }
+
+    const user_data_window = document.getElementById("user-data");
+    const username_rect = current_open_user_element.getBoundingClientRect();
+    const chat_history_rect = document.getElementById("chat-history").getBoundingClientRect();
+    if (username_rect.bottom + 45 > chat_history_rect.bottom || username_rect.top < chat_history_rect.top) {
+        close_user_data_window();
+        return;
+    }
+
+    const offset = 10;
+    const popup_rect = user_data_window.getBoundingClientRect();
+    let left = username_rect.right + offset;
+    if (left + popup_rect.width > window.innerWidth - offset) {
+        left = username_rect.left - popup_rect.width - offset;
+    }
+    left = Math.max(offset, Math.min(left, window.innerWidth - popup_rect.width - offset));
+
+    const top = Math.max(
+        offset,
+        Math.min(username_rect.top, window.innerHeight - popup_rect.height - offset)
+    );
+    user_data_window.style.left = `${left}px`;
+    user_data_window.style.top = `${top}px`;
+}
+
+function on_username_click(username, username_element) {
+    const user_data_window = document.getElementById("user-data");
+    if (current_open_user_element === username_element) {
+        close_user_data_window();
+        return;
+    }
+
+    current_open_user_element = username_element;
+    user_data_window.dataset.username = username;
+    user_data_window.classList.add("is-open");
+    position_user_data_window();
+}
+
 document.getElementById("chat-form").addEventListener("submit", event => {
     event.preventDefault();
     send_message();
 });
+document.getElementById("chat-history").addEventListener("scroll", position_user_data_window);
 document.getElementById("refresh-button").addEventListener("click", update_chat_history);
 document.getElementById("key-button").addEventListener("click", set_key);
+window.addEventListener("resize", position_user_data_window);
+window.addEventListener("scroll", position_user_data_window);
 
 update_chat_history();

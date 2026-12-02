@@ -24,6 +24,10 @@ if (!isset($_SESSION['username'])) {
                 <a class="logout-link" href="logout.php">Uitloggen</a>
             </header>
 
+            <div id="user-data">
+                Userdata
+            </div>
+
             <div class="chat-layout">
                 <section id="chat-container" class="chat-panel">
                     <div class="panel-heading">
