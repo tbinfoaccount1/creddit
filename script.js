@@ -152,7 +152,7 @@ async function set_key(){
 async function get_username(){
     let username = 'Gebruikersnaam niet gevonden';
 
-    const response = await fetch("get_user_data.php", {
+    const response = await fetch("get_current_username.php", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
@@ -206,6 +206,52 @@ async function send_message(){
         sendButton.disabled = false;
         input.focus();
     }
+}
+
+async function get_user_data(username){
+    let social_creddit=0;
+    let created_at = null;
+
+    const response = await fetch("get_user_data.php", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            username: username
+        })
+    });
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error("Social credit kon niet worden opgehaald.");
+    }
+    if (data.error){
+        return data.error;
+    }
+
+    social_creddit = data.social_creddit;
+    created_at = data.created_at;
+    return { social_creddit, created_at };
+}
+
+async function set_social_creddit(username, amount){
+    let add = get_social_creddit(username) + amount;
+    const response = await fetch("set_social_creddit.php", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            username: username,
+            amount: add
+        })
+    });
+    const data = await response.json();
+    if (!response.ok) {
+        throw new Error("Social credit kon niet worden ingesteld.");
+    }
+
+    return;
 }
 
 function close_user_data_window() {
